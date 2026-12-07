@@ -427,7 +427,8 @@ if [ "$1" = 'mysqld' -a -z "$wantHelp" ]; then
     rm -rvf "${SST_DIR}" "${SST_P_FILE}"
 
     "$@" --version | sed 's/-ps//' | tee /tmp/version_info
-    if [ -f "$DATADIR/version_info" ] && ! diff /tmp/version_info "$DATADIR/version_info"; then
+    # 8.0.16+ upgrades data at startup (--upgrade=AUTO); mysql_upgrade is removed in 8.4+
+    if [ -f "$DATADIR/version_info" ] && ! diff /tmp/version_info "$DATADIR/version_info" && ! version_ge 8 0; then
         SOCKET="$(_get_config 'socket' "$@")"
         "$@" --skip-networking --socket="${SOCKET}" --wsrep-provider='none' &
         pid="$!"
